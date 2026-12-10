@@ -1,3 +1,4 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
@@ -7,12 +8,13 @@ from .forms import TaskForm
 from .models import Task
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
+
 # Create your views here.
 def home(request):
     return render(request, 'home.html')
 
+
 def signup(request):
-    
     if request.method == 'GET':
         return render(request, 'signup.html', {
             'form': UserCreationForm
@@ -21,7 +23,10 @@ def signup(request):
         if request.POST['password1'] == request.POST['password2']:
             # Register user
             try:
-                user = User.objects.create_user(username= request.POST['username'], password= request.POST['password1'])
+                user = User.objects.create_user(
+                    username=request.POST['username'],
+                    password=request.POST['password1']
+                )
                 user.save()
                 login(request, user)
                 return redirect('tasks')
@@ -30,41 +35,59 @@ def signup(request):
                     'form': UserCreationForm,
                     'error': 'User already exists'
                 })
-        return render(request, 'signup.html', {
-                    'form': UserCreationForm,
-                    'error': 'password do not match'
-                })
 
-@login_required      
+        return render(request, 'signup.html', {
+            'form': UserCreationForm,
+            'error': 'password do not match'
+        })
+
+
+@login_required
 def tasks(request):
-    tasks = Task.objects.filter(user=request.user, datecompleted__isnull=True)
-    return render(request, 'tasks.html', {'tasks': tasks, 'tipopagina':'Tareas Pendientes'})
+    tasks = Task.objects.filter(
+        user=request.user,
+        datecompleted__isnull=True
+    )
+    return render(request, 'tasks.html', {
+        'tasks': tasks,
+        'tipopagina': 'Tareas Pendientes'
+    })
+
 
 @login_required
 def signout(request):
     logout(request)
     return redirect('home')
 
+
 def signin(request):
     if request.method == 'GET':
-        return render(request, 'signin.html', 
-                  {'form': AuthenticationForm})
+        return render(request, 'signin.html', {
+            'form': AuthenticationForm
+        })
     else:
-        user = authenticate(request, username=request.POST['username'],
-                      password=request.POST['password'])
+        user = authenticate(
+            request,
+            username=request.POST['username'],
+            password=request.POST['password']
+        )
+
         if user is None:
-              return render(request, 'signin.html', {
-                  'form': AuthenticationForm,
-                  'error':'Username or password is incorrect'
-                  })
+            return render(request, 'signin.html', {
+                'form': AuthenticationForm,
+                'error': 'Username or password is incorrect'
+            })
         else:
             login(request, user)
             return redirect('tasks')
 
+
 @login_required
 def create_task(request):
     if request.method == 'GET':
-        return render(request, "create_task.html", {'form': TaskForm})
+        return render(request, 'create_task.html', {
+            'form': TaskForm
+        })
     else:
         try:
             form = TaskForm(request.POST)
@@ -73,72 +96,71 @@ def create_task(request):
             new_task.save()
             return redirect('tasks')
         except ValueError:
-            return render(request,"create_task.html",{
+            return render(request, 'create_task.html', {
                 'form': TaskForm,
                 'error': 'Ingrese tipos de datos correctos'
-                })
+            })
+
 
 @login_required
 def task_detail(request, task_id):
     if request.method == 'GET':
-        #print('Visitaron por URL')
-        task = get_object_or_404(Task, pk=task_id, user=request.user)
+        task = get_object_or_404(
+            Task, pk=task_id, user=request.user
+        )
         form = TaskForm(instance=task)
-        return render(request,'task_detail.html',{
-            'task':task,
+
+        return render(request, 'task_detail.html', {
+            'task': task,
             'form': form
         })
     else:
         try:
-            #print(request.POST)
-            task = get_object_or_404(Task, pk=task_id, user=request.user)
+            task = get_object_or_404(
+                Task, pk=task_id, user=request.user
+            )
             form = TaskForm(request.POST, instance=task)
             form.save()
             return redirect('tasks')
         except ValueError:
-            return render(request,'task_detail.html',{
-            'task':task,
-            'form': form,
-            'error':'Error updating tasks'
-        })
+            return render(request, 'task_detail.html', {
+                'task': task,
+                'form': form,
+                'error': 'Error updating tasks'
+            })
 
-@login_required         
+
+@login_required
 def complete_task(request, task_id):
-    task = get_object_or_404(Task, pk=task_id, user=request.user) 
+    task = get_object_or_404(
+        Task, pk=task_id, user=request.user
+    )
+
     if request.method == 'POST':
         task.datecompleted = timezone.now()
         task.save()
         return redirect('tasks')
-    
+
+
 @login_required
 def delete_task(request, task_id):
-    task = get_object_or_404(Task, pk=task_id, user=request.user) 
+    task = get_object_or_404(
+        Task, pk=task_id, user=request.user
+    )
+
     if request.method == 'POST':
         task.delete()
         return redirect('tasks')
 
+
 @login_required
 def tasks_completed(request):
-    tasks = Task.objects.filter(user=request.user, datecompleted__isnull=False).order_by('-datecompleted')
-    return render(request, 'tasks.html',{'tasks':tasks,  'tipopagina':'Tareas Completadas'})
+    tasks = Task.objects.filter(
+        user=request.user,
+        datecompleted__isnull=False
+    ).order_by('-datecompleted')
 
-
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
-
-if not User.objects.filter(username='Superadmin').exists():
-    User.objects.create_superuser('Superadmin', 'admin@example.com', 'admin_password_pro')
-    print('Superusuario creado')
-else:
-    print('El superusuario ya existe')
-
-
-
-
-
-
-
-
-
-        
+    return render(request, 'tasks.html', {
+        'tasks': tasks,
+        'tipopagina': 'Tareas Completadas'
+    })
