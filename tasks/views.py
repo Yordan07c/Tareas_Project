@@ -1,4 +1,3 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
@@ -9,11 +8,13 @@ from .models import Task
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 
-# Create your views here.
+
+# Página de inicio
 def home(request):
     return render(request, 'home.html')
 
 
+# Registro de usuarios
 def signup(request):
     if request.method == 'GET':
         return render(request, 'signup.html', {
@@ -21,7 +22,7 @@ def signup(request):
         })
     else:
         if request.POST['password1'] == request.POST['password2']:
-            # Register user
+            # Registrar usuario
             try:
                 user = User.objects.create_user(
                     username=request.POST['username'],
@@ -33,15 +34,16 @@ def signup(request):
             except IntegrityError:
                 return render(request, 'signup.html', {
                     'form': UserCreationForm,
-                    'error': 'User already exists'
+                    'error': 'El nombre de usuario ya existe'
                 })
 
         return render(request, 'signup.html', {
             'form': UserCreationForm,
-            'error': 'password do not match'
+            'error': 'Las contraseñas no coinciden'
         })
 
 
+# Mostrar tareas pendientes
 @login_required
 def tasks(request):
     tasks = Task.objects.filter(
@@ -54,12 +56,14 @@ def tasks(request):
     })
 
 
+# Cerrar sesión
 @login_required
 def signout(request):
     logout(request)
     return redirect('home')
 
 
+# Iniciar sesión
 def signin(request):
     if request.method == 'GET':
         return render(request, 'signin.html', {
@@ -75,13 +79,14 @@ def signin(request):
         if user is None:
             return render(request, 'signin.html', {
                 'form': AuthenticationForm,
-                'error': 'Username or password is incorrect'
+                'error': 'El nombre de usuario o la contraseña son incorrectos'
             })
         else:
             login(request, user)
             return redirect('tasks')
 
 
+# Crear una nueva tarea
 @login_required
 def create_task(request):
     if request.method == 'GET':
@@ -98,10 +103,11 @@ def create_task(request):
         except ValueError:
             return render(request, 'create_task.html', {
                 'form': TaskForm,
-                'error': 'Ingrese tipos de datos correctos'
+                'error': 'Ingrese datos válidos en los campos correspondientes'
             })
 
 
+# Consultar y editar una tarea
 @login_required
 def task_detail(request, task_id):
     if request.method == 'GET':
@@ -126,10 +132,11 @@ def task_detail(request, task_id):
             return render(request, 'task_detail.html', {
                 'task': task,
                 'form': form,
-                'error': 'Error updating tasks'
+                'error': 'Ocurrió un error al actualizar la tarea'
             })
 
 
+# Marcar una tarea como completada
 @login_required
 def complete_task(request, task_id):
     task = get_object_or_404(
@@ -142,6 +149,7 @@ def complete_task(request, task_id):
         return redirect('tasks')
 
 
+# Eliminar una tarea
 @login_required
 def delete_task(request, task_id):
     task = get_object_or_404(
@@ -153,6 +161,7 @@ def delete_task(request, task_id):
         return redirect('tasks')
 
 
+# Mostrar tareas completadas
 @login_required
 def tasks_completed(request):
     tasks = Task.objects.filter(
