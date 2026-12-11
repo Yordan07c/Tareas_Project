@@ -10,12 +10,12 @@
                 {{tipopagina}}
             </h1>
 
-            <ul class="list-group">
+            <div class="list-group">
                 {% for task in tasks %}
 
                     <a class="list-group-item" href="{% url 'task_detail' task.id %}">
 
-                        <header class="d-flex justify-content-between">
+                        <header class="d-flex justify-content-between align-items-center">
 
                             {% if task.important %}
                                 <h1 class="fw-bold text-success">
@@ -27,9 +27,19 @@
                                 </h1>
                             {% endif %}
 
-                            <p>{{task.user.username}}</p>
+                            {% if task.datecompleted %}
+                                <span class="badge bg-success">
+                                    Finalizado
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">
+                                    Pendiente
+                                </span>
+                            {% endif %}
 
                         </header>
+
+                        <p>Usuario: {{task.user.username}}</p>
 
                         <p>{{task.description}}</p>
 
@@ -49,7 +59,7 @@
                     </p>
 
                 {% endfor %}
-            </ul>
+            </div>
 
         </div>
     </div>
